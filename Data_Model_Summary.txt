@@ -1,0 +1,38 @@
+Data Model Summary
+
+1.  Schema Type The data model follows a Snowflake Schema.
+
+-   Fact Tables: Sales_Fact, Returns_Fact
+-   Dimension Tables: Date_Dim, Product_Dim, Region_Dim, Customer_Dim
+-   Product_Dim and Region_Dim have hierarchical structures, which makes
+    it snowflake rather than a pure star.
+
+2.  Relationship Rationale & Filter Flow
+
+-   Sales_Fact is the central fact table connected to Date_Dim,
+    Product_Dim, Region_Dim, and Customer_Dim.
+-   Returns_Fact is linked either:
+    -   Directly to Sales_Fact (in Option 1 – 1:1 where unique ReturnID
+        exists)
+    -   Or through shared dimensions (Option 2 – Snowflake structure).
+-   Filter Direction: Mostly single direction to avoid ambiguity, except
+    where bidirectional filters were required (e.g., when filtering
+    Returns_Fact by Sales context).
+-   Hierarchies were built to support drill-down:
+    -   Date: Year → Quarter → Month → Date
+    -   Region: Country → State → City
+    -   Product: Category → Subcategory → Product
+
+3.  Issues & Resolutions
+
+-   Issue: Some columns (e.g., ReturnID or ProductName) contained
+    duplicate values, causing errors in relationship setup.
+    -   Resolution: Chose surrogate keys (unique IDs) for relationships
+        instead of non-unique descriptive fields.
+-   Issue: Percentages were showing as very large values (e.g., 10 =
+    1000%).
+    -   Resolution: Divided by 100 in the measure formatting so values
+        displayed as proper percentages.
+-   Issue: No “Product” option in Data Category.
+    -   Resolution: Left ProductName as Uncategorized, since Data
+        Categories are only required for geography and special fields.
